@@ -1,0 +1,53 @@
+# Product-Pulse configuration: the sites this dashboard watches.
+# Secrets (tokens, webhook URLs, SMTP passwords) come from environment variables, never this file.
+
+[settings]
+title = "Valentina's Projects"
+dashboard_url = "https://valentinakiyungi.github.io/product-pulse-dashboard/"
+timeout_seconds = 15
+latency_warn_ms = 2500     # GitHub Pages and Vercel cold starts can be slow
+retries = 1
+ssl_warn_days = 14
+history_days = 90
+
+[output]
+dir = "reports"
+site_dir = "site"
+
+[notify]
+on = "change"              # alert only when a site's status changes
+# Enable channels with environment variables or GitHub secrets:
+#   SLACK_WEBHOOK_URL, DISCORD_WEBHOOK_URL, PULSE_WEBHOOK_URL,
+#   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD (plus email_to below)
+# email_to = ["you@example.com"]
+
+[[projects]]
+name = "CryptoLens"
+url = "https://crypto-lens-zeta.vercel.app/"
+vercel_project = "crypto-lens"   # deployment status, when VERCEL_TOKEN is set
+
+[[projects]]
+name = "Polemix"
+url = "https://valentinakiyungi.github.io/polemix/"
+github_repo = "valentinakiyungi/polemix"
+
+[[projects]]
+name = "NexusAgent"
+url = "https://valentinakiyungi.github.io/nexus-agent/"
+github_repo = "valentinakiyungi/nexus-agent"
+github_workflow = "pages.yml"
+
+[[projects]]
+name = "Invoice Desk"
+url = "https://valentinakiyungi.github.io/invoice-desk/"
+github_repo = "valentinakiyungi/invoice-desk"
+
+[[projects]]
+name = "LedgerHush"
+url = "https://valentinakiyungi.github.io/ledgerhush/"
+github_repo = "valentinakiyungi/ledgerhush"
+
+[[projects]]
+name = "AgentForge"
+url = "https://valentinakiyungi.github.io/rust-ai-labs/"
+github_repo = "valentinakiyungi/rust-ai-labs"

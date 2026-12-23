@@ -1,0 +1,70 @@
+name: Pulse checks
+
+# Checks every project in pulse.toml every 30 minutes, sends alerts on status changes,
+# and publishes the status page to GitHub Pages.
+# Optional repository secrets: SLACK_WEBHOOK_URL, DISCORD_WEBHOOK_URL, PULSE_WEBHOOK_URL,
+# VERCEL_TOKEN, NETLIFY_TOKEN, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["pulse.toml", "pulse/**", ".github/workflows/pulse.yml"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pulse
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install .
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Restore check history from the published site
+        run: |
+          mkdir -p reports
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/history.jsonl" -o reports/history.jsonl \
+            && echo "Restored $(wc -l < reports/history.jsonl) earlier checks" \
+            || { rm -f reports/history.jsonl; echo "No earlier history yet, starting fresh"; }
+
+      - name: Run Product-Pulse
+        run: python -m pulse run --out reports --site site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          PULSE_WEBHOOK_URL: ${{ secrets.PULSE_WEBHOOK_URL }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NETLIFY_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+
+      - name: Add the report to the run summary
+        run: cat reports/status_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - run: touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

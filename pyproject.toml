@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "product-pulse"
+version = "1.0.0"
+description = "A LangGraph agent that checks your sites and writes Markdown status reports and a status page."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Valentina Kiyungi" }]
+dependencies = ["langgraph>=0.2", "httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+pulse = "pulse.cli:main"
+
+[tool.setuptools]
+packages = ["pulse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
